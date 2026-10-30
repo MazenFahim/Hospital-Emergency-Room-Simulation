@@ -31,4 +31,4 @@ bin/
 ### intellij ###
 .idea/
 
-.iml
+*.iml
