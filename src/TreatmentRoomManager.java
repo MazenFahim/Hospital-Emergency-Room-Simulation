@@ -16,7 +16,7 @@ public class TreatmentRoomManager {
         }
     }
 
-    public void release(int doctorId) {
+    public void releaseRoom(int doctorId) {
         rooms.release();
         System.out.println("Doctor " + doctorId + " released the treatment room.");
     }
