@@ -8,36 +8,42 @@ public class Hospital {
     System.out.print("Waiting room capacity: ");
     int waitingRoomCapacity = scanner.nextInt();
     System.out.print("Number of doctors: ");
-    int numberofDoctors = scanner.nextInt();
+    int numberOfDoctors = scanner.nextInt();
     System.out.print("Number of patients: ");
-    int numberofpatients = scanner.nextInt();
+    int numberOfPatients = scanner.nextInt();
+    scanner.close();
     
-    if (waitingRoomCapacity < 1 || numberofDoctors < 1 || numberofpatients < 1) {
+    if (waitingRoomCapacity < 1 || numberOfDoctors < 1 || numberOfPatients < 1) {
         System.out.println("All numbers must be positive integers.");
         return;
     }
 
    System.out.println("Patients arriving:");
-   for(int i=1; i <=numberofpatients;i++){
+   for(int i=1; i <=numberOfPatients;i++){
     System.out.print("P" +i + " ");
    }System.out.println();
 
-   WaitingRoom waitingRoom = new WaitingRoom(waitingRoomCapacity,numberofpatients);
+   WaitingRoom waitingRoom = new WaitingRoom(waitingRoomCapacity,numberOfPatients);
    TreatmentRoomManager treatmentRoomManager = new TreatmentRoomManager();
 
    ArrayList<Doctor> doctors = new ArrayList<>();
    ArrayList<Patient> patients = new ArrayList<>();
 
 
-   for(int i=1; i <=numberofDoctors;i++){
+   for(int i=1; i <=numberOfDoctors;i++){
     Doctor doctor = new Doctor(i, waitingRoom, treatmentRoomManager);
     doctors.add(doctor);
     doctor.start();
    }
-   for(int i=1; i<=numberofpatients;i++){
+   for(int i=1; i<=numberOfPatients;i++){
     Patient patient = new Patient(i ,waitingRoom);
     patients.add(patient);
     patient.start();
+    try{
+        Thread.sleep(800);
+    }catch(InterruptedException e){
+        Thread.currentThread().interrupt();
+    }
    }
     
    try{
@@ -58,4 +64,3 @@ public class Hospital {
 
 
 }
-

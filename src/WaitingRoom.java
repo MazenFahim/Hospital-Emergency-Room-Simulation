@@ -20,25 +20,30 @@ public class WaitingRoom {
         try {
             s.acquire();
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
         }
     }
 
     public void enter(Patient patient) {
-        acquire(mutex);
-        boolean full = (count == buffer.length);
-        mutex.release();
-        if (full) {
-            System.out.println("The waiting room is full.\n"
-                    + patient.getName() + " is waiting outside for an available seat.");
+        boolean acquiredImmediate = false;
+        try {
+            acquiredImmediate = emptySlots.tryAcquire(0);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
         }
 
-        acquire(emptySlots);
+        if (!acquiredImmediate) {
+            System.out.println("The waiting room is full.\n"
+                    + patient.getPatientName() + " is waiting outside for an available seat.");
+            acquire(emptySlots);
+        }
+
         acquire(mutex);
         buffer[in] = patient;
         in = (in + 1) % buffer.length;
         count++;
-        System.out.println(patient.getName() + " entered the waiting room.");
+        System.out.println(patient.getPatientName() + " entered the waiting room.");
         mutex.release();
         fullSlots.release();
     }
@@ -47,7 +52,7 @@ public class WaitingRoom {
         acquire(fullSlots);
         acquire(mutex);
 
-        if (count == 0) {
+        if (count == 0 && completed == totalPatients) {
             mutex.release();
             fullSlots.release();
             return null;
@@ -57,7 +62,7 @@ public class WaitingRoom {
         buffer[out] = null;
         out = (out + 1) % buffer.length;
         count--;
-        System.out.println("Doctor " + doctorId + " is assigned to " + patient.getName() + ".");
+        System.out.println("Doctor " + doctorId + " is assigned to " + patient.getPatientName() + ".");
         mutex.release();
         emptySlots.release();
         return patient;

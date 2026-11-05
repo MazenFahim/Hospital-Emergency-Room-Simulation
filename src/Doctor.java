@@ -1,23 +1,23 @@
 public class Doctor extends Thread {
-    private final int doctorID;
+    private final int doctorId;
     private final WaitingRoom waitingRoom;
     private final TreatmentRoomManager treatmentRoomManager;
     private static final long ROOM_TIMEOUT = 3000; // 3 Seconds
 
-    public Doctor(int doctorID,
+    public Doctor(int doctorId,
                   WaitingRoom waitingRoom,
                   TreatmentRoomManager treatmentRoomManager) {
-        this.doctorID = doctorID;
+        this.doctorId = doctorId;
         this.waitingRoom = waitingRoom;
         this.treatmentRoomManager = treatmentRoomManager;
     }
 
     private Patient pickPatient() {
-        return waitingRoom.getPatient(doctorID);
+        return waitingRoom.getPatient(doctorId);
     }
 
-    private void releaseTreatmentRoom(int doctorId) {
-        treatmentRoomManager.releaseRoom(doctorId);
+    private void releaseTreatmentRoom() {
+        treatmentRoomManager.releaseRoom();
     }
 
     private void sendPatientBackToWaitingRoom(Patient patient) {
@@ -25,39 +25,39 @@ public class Doctor extends Thread {
     }
 
     private void logTryingToAcquireRoom() {
-        System.out.println("Doctor " + doctorID + " is trying to acquire a treatment room.");
+        System.out.println("Doctor " + doctorId + " is trying to acquire a treatment room.");
     }
 
     private void logAcquiredTreatmentRoom() {
-        System.out.println("Doctor " + doctorID + " acquired a treatment room.");
+        System.out.println("Doctor " + doctorId + " acquired a treatment room.");
     }
 
     private void logCouldNotAcquireRoom() {
-        System.out.println("Doctor " + doctorID + " could not acquire a treatment room.");
+        System.out.println("Doctor " + doctorId + " could not acquire a treatment room.");
     }
 
     private void logBeginTreatment(Patient patient) {
-        System.out.println("Doctor " + doctorID + " begins treating " + patient.getName() + ".");
+        System.out.println("Doctor " + doctorId + " begins treating " + patient.getPatientName() + ".");
     }
 
     private void logFinishTreatment(Patient patient) {
-        System.out.println("Doctor " + doctorID + " finished treating " + patient.getName() + ".");
+        System.out.println("Doctor " + doctorId + " finished treating " + patient.getPatientName() + ".");
     }
 
     private void logReleasedTreatmentRoom() {
-        System.out.println("Doctor " + doctorID + " released the treatment room.");
+        System.out.println("Doctor " + doctorId + " released the treatment room.");
     }
 
     private void logSendingPatientBack(Patient patient) {
-        System.out.println("Doctor " + doctorID + " is sending " + patient.getName() + " back to the waiting room.");
+        System.out.println("Doctor " + doctorId + " is sending " + patient.getPatientName() + " back to the waiting room.");
     }
 
     private void logDoctorIsAvailable() {
-        System.out.println("Doctor " + doctorID + " is now available.");
+        System.out.println("Doctor " + doctorId + " is now available.");
     }
 
     private void logPatientLeft(Patient patient) {
-        System.out.println(patient.getName() + " left.");
+        System.out.println(patient.getPatientName() + " left.");
     }
 
     @Override
@@ -68,7 +68,7 @@ public class Doctor extends Thread {
                 break; // no patient in waiting room, kill doctor
             }
             logTryingToAcquireRoom();
-            boolean gotRoom = treatmentRoomManager.acquire(doctorID, ROOM_TIMEOUT);
+            boolean gotRoom = treatmentRoomManager.acquireRoom(ROOM_TIMEOUT);
             if (gotRoom) {
                 // acquire room and log
                 logAcquiredTreatmentRoom();
@@ -83,7 +83,7 @@ public class Doctor extends Thread {
                 }
                 // treatment done, log and release room
                 logFinishTreatment(patient);
-                releaseTreatmentRoom(doctorID);
+                releaseTreatmentRoom();
                 logReleasedTreatmentRoom();
                 // doctor available again after treatment
                 logDoctorIsAvailable();
